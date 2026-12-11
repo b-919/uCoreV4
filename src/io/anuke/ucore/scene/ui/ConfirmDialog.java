@@ -7,11 +7,11 @@ public class ConfirmDialog extends Dialog{
         super(title, "dialog");
         this.confirm = confirm;
         content().add(text);
-        buttons().addButton("Ok", () -> {
+        buttons().button("Ok", () -> {
             confirm.run();
             hide();
         });
-        buttons().addButton("Cancel", this::hide);
+        buttons().button("Cancel", this::hide);
     }
 
 }

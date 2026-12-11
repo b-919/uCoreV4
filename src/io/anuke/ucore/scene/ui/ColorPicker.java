@@ -59,7 +59,7 @@ public class ColorPicker extends Table{
 
         row();
 
-        Cell<TextField> cell = addField("", f -> {
+        Cell<TextField> cell = field("", f -> {
             if(f.length() != 6) return;
 
             try{

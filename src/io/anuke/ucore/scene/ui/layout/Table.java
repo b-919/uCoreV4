@@ -485,191 +485,22 @@ public class Table extends WidgetGroup{
         return add(stack);
     }
 
-    public Cell<Image> addImage(String name){
-        return add(new Image(Draw.getPatch(name)));
-    }
-
-    public Cell<Image> addImage(String name, Color color){
-        Image image = new Image(Draw.getPatch(name));
-        image.setColor(color);
-        return add(image);
-    }
-
-    public Cell<Image> addImage(TextureRegion region){
-        return add(new Image(region));
-    }
-
-    public Cell<CheckBox> addCheck(String text, BooleanConsumer listener){
-        CheckBox button = Elements.newCheck(text, listener);
-        return add(button);
-    }
-
-    public Cell<CheckBox> addCheck(String text, boolean checked, BooleanConsumer listener){
-        CheckBox button = Elements.newCheck(text, listener);
-        button.setChecked(checked);
-        return add(button);
-    }
-
-    public Cell<CheckBox> addCheck(String text, float imagesize, boolean checked, BooleanConsumer listener){
-        CheckBox button = Elements.newCheck(text, listener);
-        button.getImageCell().size(imagesize);
-        button.setChecked(checked);
-        return add(button);
-    }
-
-    public Cell<TextButton> addButton(String text, Runnable listener){
-        TextButton button = Elements.newButton(text, listener);
-        return add(button);
-    }
-
-    public Cell<TextButton> addButton(String text, String style, Runnable listener){
-        TextButton button = Elements.newButton(text, style, listener);
-        return add(button);
-    }
-
-    public Cell<ImageButton> addImageButton(String icon, Runnable listener){
-        ImageButton button = Elements.newImageButton(icon, listener);
-        return add(button);
-    }
-
-    public Cell<ImageButton> addImageButton(String icon, float isize, Runnable listener){
-        ImageButton button = Elements.newImageButton(icon, listener);
-        button.resizeImage(isize);
-        return add(button);
-    }
-
-    public Cell<ImageButton> addImageButton(String icon, String style, float isize, Runnable listener){
-        ImageButton button = new ImageButton(icon, style);
-        button.clicked(listener);
-        button.resizeImage(isize);
-        return add(button);
-    }
-
-    public Cell<TextField> addField(String text, Consumer<String> listener){
-        TextField field = Elements.newField(text, listener);
-        return add(field);
-    }
-
-    public Cell<TextArea> addArea(String text, Consumer<String> listener){
-        TextArea area = new TextArea(text);
-        area.changed(() -> listener.accept(area.getText()));
-        return add(area);
-    }
-
-    public Cell<TextArea> addArea(String text, String style, Consumer<String> listener){
-        TextArea area = new TextArea(text, style);
-        area.changed(() -> listener.accept(area.getText()));
-        return add(area);
-    }
-
-    public Cell<TextField> addField(String text, TextFieldFilter filter, Consumer<String> listener){
-        TextField field = Elements.newField(text, listener);
-        field.setTextFieldFilter(filter);
-        return add(field);
-    }
-
-    public Cell addRect(DrawRect draw){
-        return add(new Element(){
-            public void draw(){
-                draw.draw(getX(), getY(), getWidth(), getHeight());
-            }
-        });
-    }
-
-    public Table addTable(String background){
-        Table table = new Table();
-        table.background(background);
-        add(table);
-        return table;
-    }
-
-    public Cell<TextButton> addRowImageTextButton(String text, String image, float imagesize, Runnable clicked){
-        TextButton button = new TextButton(text);
-        button.clearChildren();
-        button.add(new Image(image)).size(imagesize).update(i -> i.setColor(button.isDisabled() ? Color.GRAY : Color.WHITE));
-        button.row();
-        button.add(button.getLabel()).padTop(4).growX();
-        button.clicked(clicked);
-        return add(button);
-    }
-
-
-    public Cell<TextButton> addImageTextButton(String text, String image, float imagesize, Runnable clicked){
-        TextButton button = new TextButton(text);
-        button.add(new Image(image)).size(imagesize);
-        button.getCells().reverse();
-        button.clicked(clicked);
-        return add(button);
-    }
-
-    public Cell<TextButton> addImageTextButton(String text, String image, String style, float imagesize, Runnable clicked){
-        TextButton button = new TextButton(text, style);
-        button.add(new Image(image)).size(imagesize);
-        button.getCells().reverse();
-        button.clicked(clicked);
-        return add(button);
-    }
-
-    public Cell<TextButton> addCenteredImageTextButton(String text, String image, float imagesize, Runnable clicked){
-        TextButton button = new TextButton(text);
-        button.add(new Image(image)).size(imagesize);
-        button.getCells().reverse();
-        button.clicked(clicked);
-        button.getLabelCell().padLeft(-imagesize);
-        return add(button);
-    }
-
-    public Cell<TextButton> addCenteredImageTextButton(String text, String image, String style, float imagesize, Runnable clicked){
-        TextButton button = new TextButton(text, style);
-        button.add(new Image(image)).size(imagesize);
-        button.getCells().reverse();
-        button.clicked(clicked);
-        button.getLabelCell().padLeft(-imagesize);
-        return add(button);
-    }
-
-    public Cell<Slider> addSlider(float min, float max, float step, Consumer<Float> listener){
-        return addSlider(min, max, step, 0f, listener);
-    }
-
-    public Cell<Slider> addSlider(float min, float max, float step, float defvalue, Consumer<Float> listener){
-        Slider slider = new Slider(min, max, step, false);
-        slider.setValue(defvalue);
-        if(listener != null)
-            slider.moved(listener);
-        return add(slider);
-    }
-
-    public Cell<Slider> addSlider(float min, float max, float step, float defvalue, boolean onUp, Consumer<Float> listener){
-        Slider slider = new Slider(min, max, step, false);
-        slider.setValue(defvalue);
-        if(listener != null){
-            if(!onUp){
-                slider.moved(listener);
-            }else{
-                slider.released(() -> {
-                    listener.accept(slider.getValue());
-                });
-            }
-
-        }
-        return add(slider);
-    }
-
     public Cell<Image> image(Drawable drawable){
         return add(new Image(drawable));
     }
 
     public Cell<Image> image(TextureRegion region){
-        return addImage(region);
+        return add(new Image(region));
     }
 
     public Cell<Image> image(String name){
-        return addImage(name);
+        return add(new Image(Draw.getPatch(name)));
     }
 
     public Cell<Image> image(String name, Color color){
-        return addImage(name, color);
+        Image image = new Image(Draw.getPatch(name));
+        image.setColor(color);
+        return add(image);
     }
 
     public Cell<Image> image(Supplier<TextureRegion> region){
@@ -681,91 +512,144 @@ public class Table extends WidgetGroup{
     }
 
     public Cell<CheckBox> check(String text, BooleanConsumer listener){
-        return addCheck(text, listener);
+        return add(Elements.newCheck(text, listener));
     }
 
     public Cell<CheckBox> check(String text, boolean checked, BooleanConsumer listener){
-        return addCheck(text, checked, listener);
+        CheckBox box = Elements.newCheck(text, listener);
+        box.setChecked(checked);
+        return add(box);
     }
 
     public Cell<CheckBox> check(String text, float imagesize, boolean checked, BooleanConsumer listener){
-        return addCheck(text, imagesize, checked, listener);
+        CheckBox box = Elements.newCheck(text, listener);
+        box.getImageCell().size(imagesize);
+        box.setChecked(checked);
+        return add(box);
     }
 
     public Cell<TextButton> button(String text, Runnable listener){
-        return addButton(text, listener);
+        return add(Elements.newButton(text, listener));
     }
 
     public Cell<TextButton> button(String text, String style, Runnable listener){
-        return addButton(text, style, listener);
-    }
-
-    public Cell<ImageButton> button(String icon, float isize, Runnable listener){
-        return addImageButton(icon, isize, listener);
+        return add(Elements.newButton(text, style, listener));
     }
 
     public Cell<ImageButton> imageButton(String icon, Runnable listener){
-        return addImageButton(icon, listener);
+        return add(Elements.newImageButton(icon, listener));
     }
 
     public Cell<ImageButton> imageButton(String icon, float isize, Runnable listener){
-        return addImageButton(icon, isize, listener);
+        ImageButton button = Elements.newImageButton(icon, listener);
+        button.resizeImage(isize);
+        return add(button);
     }
 
     public Cell<ImageButton> imageButton(String icon, String style, float isize, Runnable listener){
-        return addImageButton(icon, style, isize, listener);
+        ImageButton button = new ImageButton(icon, style);
+        button.clicked(listener);
+        button.resizeImage(isize);
+        return add(button);
     }
 
     public Cell<TextButton> buttonRow(String text, String image, float imagesize, Runnable clicked){
-        return addRowImageTextButton(text, image, imagesize, clicked);
+        TextButton button = new TextButton(text);
+        button.clearChildren();
+        button.add(new Image(image)).size(imagesize).update(i -> i.setColor(button.isDisabled() ? Color.GRAY : Color.WHITE));
+        button.row();
+        button.add(button.getLabel()).padTop(4).growX();
+        button.clicked(clicked);
+        return add(button);
     }
 
     public Cell<TextButton> imageTextButton(String text, String image, float imagesize, Runnable clicked){
-        return addImageTextButton(text, image, imagesize, clicked);
+        TextButton button = new TextButton(text);
+        button.add(new Image(image)).size(imagesize);
+        button.getCells().reverse();
+        button.clicked(clicked);
+        return add(button);
     }
 
     public Cell<TextButton> imageTextButton(String text, String image, String style, float imagesize, Runnable clicked){
-        return addImageTextButton(text, image, style, imagesize, clicked);
+        TextButton button = new TextButton(text, style);
+        button.add(new Image(image)).size(imagesize);
+        button.getCells().reverse();
+        button.clicked(clicked);
+        return add(button);
     }
 
     public Cell<TextButton> buttonCenter(String text, String image, float imagesize, Runnable clicked){
-        return addCenteredImageTextButton(text, image, imagesize, clicked);
+        TextButton button = new TextButton(text);
+        button.add(new Image(image)).size(imagesize);
+        button.getCells().reverse();
+        button.clicked(clicked);
+        button.getLabelCell().padLeft(-imagesize);
+        return add(button);
     }
 
     public Cell<TextButton> buttonCenter(String text, String image, String style, float imagesize, Runnable clicked){
-        return addCenteredImageTextButton(text, image, style, imagesize, clicked);
+        TextButton button = new TextButton(text, style);
+        button.add(new Image(image)).size(imagesize);
+        button.getCells().reverse();
+        button.clicked(clicked);
+        button.getLabelCell().padLeft(-imagesize);
+        return add(button);
     }
 
     public Cell<TextField> field(String text, Consumer<String> listener){
-        return addField(text, listener);
+        return add(Elements.newField(text, listener));
     }
 
     public Cell<TextField> field(String text, TextFieldFilter filter, Consumer<String> listener){
-        return addField(text, filter, listener);
+        TextField field = Elements.newField(text, listener);
+        field.setTextFieldFilter(filter);
+        return add(field);
     }
 
     public Cell<TextArea> area(String text, Consumer<String> listener){
-        return addArea(text, listener);
+        TextArea area = new TextArea(text);
+        area.changed(() -> listener.accept(area.getText()));
+        return add(area);
     }
 
     public Cell<TextArea> area(String text, String style, Consumer<String> listener){
-        return addArea(text, style, listener);
+        TextArea area = new TextArea(text, style);
+        area.changed(() -> listener.accept(area.getText()));
+        return add(area);
     }
 
     public Cell<Slider> slider(float min, float max, float step, Consumer<Float> listener){
-        return addSlider(min, max, step, listener);
+        return slider(min, max, step, 0f, listener);
     }
 
     public Cell<Slider> slider(float min, float max, float step, float defvalue, Consumer<Float> listener){
-        return addSlider(min, max, step, defvalue, listener);
+        Slider slider = new Slider(min, max, step, false);
+        slider.setValue(defvalue);
+        if(listener != null)
+            slider.moved(listener);
+        return add(slider);
     }
 
     public Cell<Slider> slider(float min, float max, float step, float defvalue, boolean onUp, Consumer<Float> listener){
-        return addSlider(min, max, step, defvalue, onUp, listener);
+        Slider slider = new Slider(min, max, step, false);
+        slider.setValue(defvalue);
+        if(listener != null){
+            if(!onUp){
+                slider.moved(listener);
+            }else{
+                slider.released(() -> listener.accept(slider.getValue()));
+            }
+        }
+        return add(slider);
     }
 
     public Cell<?> rect(DrawRect draw){
-        return addRect(draw);
+        return add(new Element(){
+            public void draw(){
+                draw.draw(getX(), getY(), getWidth(), getHeight());
+            }
+        });
     }
 
     public boolean removeChild(Element actor){

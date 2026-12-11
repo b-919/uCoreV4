@@ -138,7 +138,7 @@ public class KeybindDialog extends Dialog{
 
             Table stable = new Table();
 
-            stable.addButton("<", () -> {
+            stable.button("<", () -> {
                 int i = sectionControls.get(section, 0);
                 if(i - 1 >= 0){
                     sectionControls.put(section, i - 1);
@@ -152,7 +152,7 @@ public class KeybindDialog extends Dialog{
 
             device.setText(Inputs.getDevices().get(sectionControls.get(section, 0)).name);
 
-            stable.addButton(">", () -> {
+            stable.button(">", () -> {
                 int i = sectionControls.get(section, 0);
 
                 if(i + 1 < devices.size){
@@ -184,7 +184,7 @@ public class KeybindDialog extends Dialog{
             for(Keybind keybind : section.keybinds.get(section.device.type)){
                 if(lastCategory != keybind.category && keybind.category != null){
                     table.add(Bundles.get("category." + keybind.category.name + ".name", Strings.capitalize(keybind.category.name))).color(Color.GRAY).colspan(3).pad(10).padBottom(4).row();
-                    table.addImage("white").color(Color.GRAY).fillX().height(3).pad(6).colspan(3).padTop(0).padBottom(10).row();
+                    table.image("white").color(Color.GRAY).fillX().height(3).pad(6).colspan(3).padTop(0).padBottom(10).row();
                     lastCategory = keybind.category;
                 }
                 String key = keybind.name;
@@ -201,7 +201,7 @@ public class KeybindDialog extends Dialog{
                         table.add(axt).left().minWidth(90).padRight(20);
                     }
 
-                    table.addButton(Bundles.get("text.settings.rebind", "Rebind"), () -> {
+                    table.button(Bundles.get("text.settings.rebind", "Rebind"), () -> {
                         rebindAxis = true;
                         rebindMin = true;
                         openDialog(section, key);
@@ -210,14 +210,14 @@ public class KeybindDialog extends Dialog{
                 }else{
                     table.add(Bundles.get("keybind." + key + ".name", Strings.capitalize(key)), style.keyNameColor).left().padRight(40).padLeft(8);
                     table.add(section.binds.get(section.device.type).get(key, keybind.input).toString(), style.keyColor).left().minWidth(90).padRight(20);
-                    table.addButton(Bundles.get("text.settings.rebind", "Rebind"), () -> openDialog(section, key)).width(110f);
+                    table.button(Bundles.get("text.settings.rebind", "Rebind"), () -> openDialog(section, key)).width(110f);
                     table.row();
                 }
             }
 
             table.visible(() -> this.section.equals(section));
 
-            table.addButton(Bundles.get("text.settings.reset", "Reset to Defaults"), () -> {
+            table.button(Bundles.get("text.settings.reset", "Reset to Defaults"), () -> {
                 KeyBinds.resetToDefaults();
                 setup();
                 KeyBinds.save();
@@ -282,7 +282,7 @@ public class KeybindDialog extends Dialog{
         rebindKey = name;
 
         rebindDialog.getTitleTable().getCells().first().pad(4);
-        //rebindDialog.addButton("Cancel", rebindDialog::hide).pad(4);
+        //rebindDialog.button("Cancel", rebindDialog::hide).pad(4);
 
         if(section.device.type == DeviceType.keyboard){
             rebindDialog.keyDown(i -> {

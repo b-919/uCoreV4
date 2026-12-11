@@ -14,7 +14,7 @@ public class ListDialog extends Dialog{
     }
 
     public ListDialog addOption(String name, Runnable run){
-        content().addButton(name, () -> {
+        content().button(name, () -> {
             hide();
             run.run();
         }).padLeft(10f).padRight(10f).padBottom(5f).width(200f);
