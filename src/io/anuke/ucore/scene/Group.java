@@ -27,7 +27,9 @@ import com.badlogic.gdx.utils.SnapshotArray;
 import io.anuke.ucore.function.Consumer;
 import io.anuke.ucore.function.Predicate;
 import io.anuke.ucore.scene.event.Touchable;
+import io.anuke.ucore.scene.style.Drawable;
 import io.anuke.ucore.scene.ui.layout.Table;
+import io.anuke.ucore.scene.ui.layout.Table.DrawRect;
 import io.anuke.ucore.scene.utils.Cullable;
 
 /**
@@ -311,7 +313,7 @@ public class Group extends Element implements Cullable{
 
     /** Adds and returns a table. This table will fill the whole scene.*/
     public void fill(Consumer<Table> cons){
-        fill(null, cons);
+        fill((String) null, cons);
     }
 
     /** Adds and returns a table. This table will fill the whole scene.*/
@@ -320,6 +322,28 @@ public class Group extends Element implements Cullable{
         table.setFillParent(true);
         addChild(table);
         cons.accept(table);
+    }
+
+    /** Adds a fill-parent table with a drawable background. */
+    public void fill(Drawable background, Consumer<Table> cons){
+        Table table = background == null ? new Table() : new Table(background);
+        table.setFillParent(true);
+        addChild(table);
+        cons.accept(table);
+    }
+
+    /** Adds a fill-parent drawing element; it never captures touch input. */
+    public Element fill(DrawRect rect){
+        Element element = new Element(){
+            @Override
+            public void draw(){
+                rect.draw(getX(), getY(), getWidth(), getHeight());
+            }
+        };
+        element.setFillParent(true);
+        element.setTouchable(Touchable.disabled);
+        addChild(element);
+        return element;
     }
 
     /**
@@ -448,6 +472,23 @@ public class Group extends Element implements Cullable{
             Element child = children.get(i);
             if(child instanceof Group){
                 Element actor = ((Group) child).find(name);
+                if(actor != null) return (T) actor;
+            }
+        }
+        return null;
+    }
+
+    /** Finds a visible element by name, skipping invisible branches. */
+    public <T extends Element> T findVisible(String name){
+        Array<Element> children = this.children;
+        for(int i = 0, n = children.size; i < n; i++){
+            Element child = children.get(i);
+            if(name.equals(child.getName()) && child.isVisible()) return (T) child;
+        }
+        for(int i = 0, n = children.size; i < n; i++){
+            Element child = children.get(i);
+            if(child instanceof Group && child.isVisible()){
+                Element actor = ((Group) child).findVisible(name);
                 if(actor != null) return (T) actor;
             }
         }

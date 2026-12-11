@@ -53,6 +53,10 @@ public class Dialog extends Window{
     Element previousKeyboardFocus, previousScrollFocus;
     FocusListener focusListener;
 
+    public Dialog(){
+        this("");
+    }
+
     public Dialog(String title){
         super(title, skin.get(WindowStyle.class));
         initialize();

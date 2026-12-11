@@ -114,9 +114,42 @@ public class Label extends Element{
     private void setTextInternal(CharSequence newText){
         if(newText == null) newText = "";
         if(textEquals(newText)) return;
+
+        boolean sizeChanged = prefSizeChanged(newText);
+
         text.setLength(0);
         text.append(newText);
-        invalidateHierarchy();
+
+        //only the label itself needs a new layout when the preferred size is unchanged
+        if(sizeChanged){
+            invalidateHierarchy();
+        }else{
+            invalidate();
+        }
+    }
+
+    /** Returns true if measuring the new text changes this label's preferred size. */
+    private boolean prefSizeChanged(CharSequence newText){
+        if(prefSizeInvalid) return true;
+        if(wrap && ellipsis == null && getWidth() <= 0f) return true;
+
+        BitmapFont font = cache.getFont();
+        float oldScaleX = font.getScaleX(), oldScaleY = font.getScaleY();
+        if(fontScaleChanged) font.getData().setScale(fontScaleX, fontScaleY);
+
+        GlyphLayout layout = Label.prefSizeLayout;
+        if(wrap && ellipsis == null){
+            float width = getWidth();
+            if(style.background != null) width -= style.background.getLeftWidth() + style.background.getRightWidth();
+            layout.setText(font, newText, Color.WHITE, width, Align.left, true);
+        }else{
+            layout.setText(font, newText);
+        }
+
+        boolean changed = Math.abs(layout.width - prefSize.x) > 0.5f || Math.abs(layout.height - prefSize.y) > 0.5f;
+
+        if(fontScaleChanged) font.getData().setScale(oldScaleX, oldScaleY);
+        return changed;
     }
 
     public boolean textEquals(CharSequence other){

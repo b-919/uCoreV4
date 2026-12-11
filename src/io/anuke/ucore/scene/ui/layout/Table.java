@@ -26,7 +26,9 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import io.anuke.ucore.function.BooleanConsumer;
+import io.anuke.ucore.function.BooleanProvider;
 import io.anuke.ucore.function.Consumer;
+import io.anuke.ucore.function.FloatProvider;
 import io.anuke.ucore.function.Supplier;
 import io.anuke.ucore.graphics.Draw;
 import io.anuke.ucore.scene.Element;
@@ -116,6 +118,12 @@ public class Table extends WidgetGroup{
         this();
 
         background(background);
+    }
+
+    public Table(Drawable background){
+        this();
+
+        setBackground(background);
     }
 
     private Cell obtainCell(){
@@ -317,6 +325,53 @@ public class Table extends WidgetGroup{
         return add(table);
     }
 
+    public Cell<Table> table(Drawable background){
+        return add(new Table(background));
+    }
+
+    public Cell<Table> table(Drawable background, Consumer<Table> cons){
+        return table(background, Align.center, cons);
+    }
+
+    public Cell<Table> table(Drawable background, int align, Consumer<Table> cons){
+        Table table = new Table(background);
+        table.align(align);
+        cons.accept(table);
+        return add(table);
+    }
+
+    public Cell<Spacer> spacer(FloatProvider width, FloatProvider height){
+        return add(new Spacer(width, height));
+    }
+
+    public Cell<Spacer> spacerX(FloatProvider width){
+        return spacer(width, () -> 0f);
+    }
+
+    public Cell<Spacer> spacerY(FloatProvider height){
+        return spacer(() -> 0f, height);
+    }
+
+    public Cell<Collapser> collapser(Consumer<Table> cons, BooleanProvider shown){
+        return collapser(cons, false, shown);
+    }
+
+    public Cell<Collapser> collapser(Table table, BooleanProvider shown){
+        return collapser(table, false, shown);
+    }
+
+    public Cell<Collapser> collapser(Consumer<Table> cons, boolean animate, BooleanProvider shown){
+        Collapser collapser = new Collapser(cons, !shown.get());
+        collapser.setCollapsed(animate, () -> !shown.get());
+        return add(collapser);
+    }
+
+    public Cell<Collapser> collapser(Table table, boolean animate, BooleanProvider shown){
+        Collapser collapser = new Collapser(table, !shown.get());
+        collapser.setCollapsed(animate, () -> !shown.get());
+        return add(collapser);
+    }
+
     public Cell<Label> label(Supplier<CharSequence> text){
         return add(new Label(text));
     }
@@ -340,6 +395,22 @@ public class Table extends WidgetGroup{
 
     public Cell<ScrollPane> pane(Element element){
         return pane("default", element);
+    }
+
+    public Cell<ScrollPane> pane(Consumer<Table> cons){
+        return pane((String) "default", cons);
+    }
+
+    public Cell<ScrollPane> pane(String style, Consumer<Table> cons){
+        Table table = new Table();
+        cons.accept(table);
+        return add(new ScrollPane(table, style));
+    }
+
+    public Cell<ScrollPane> pane(ScrollPane.ScrollPaneStyle style, Consumer<Table> cons){
+        Table table = new Table();
+        cons.accept(table);
+        return add(new ScrollPane(table, style));
     }
 
     /** Adds a new cell with a label. */
@@ -381,6 +452,18 @@ public class Table extends WidgetGroup{
     /** Adds a new cell with a label. */
     public Cell<Label> add(CharSequence text, String fontName, String colorName){
         return add(new Label(text, new LabelStyle(skin.getFont(fontName), skin.getColor(colorName))));
+    }
+
+    /** Adds a new cell with a label using an explicit style. */
+    public Cell<Label> add(CharSequence text, LabelStyle style){
+        return add(new Label(text, style));
+    }
+
+    /** Adds a new cell with a scaled label using an explicit style. */
+    public Cell<Label> add(CharSequence text, LabelStyle style, float scl){
+        Label label = new Label(text, style);
+        label.setFontScale(scl);
+        return add(label);
     }
 
     /** Adds a cell without an actor. */
@@ -571,6 +654,118 @@ public class Table extends WidgetGroup{
 
         }
         return add(slider);
+    }
+
+    public Cell<Image> image(Drawable drawable){
+        return add(new Image(drawable));
+    }
+
+    public Cell<Image> image(TextureRegion region){
+        return addImage(region);
+    }
+
+    public Cell<Image> image(String name){
+        return addImage(name);
+    }
+
+    public Cell<Image> image(String name, Color color){
+        return addImage(name, color);
+    }
+
+    public Cell<Image> image(Supplier<TextureRegion> region){
+        return add(new Image(region.get()));
+    }
+
+    public Cell<Image> imageDraw(Supplier<Drawable> drawable){
+        return add(new Image(drawable.get()));
+    }
+
+    public Cell<CheckBox> check(String text, BooleanConsumer listener){
+        return addCheck(text, listener);
+    }
+
+    public Cell<CheckBox> check(String text, boolean checked, BooleanConsumer listener){
+        return addCheck(text, checked, listener);
+    }
+
+    public Cell<CheckBox> check(String text, float imagesize, boolean checked, BooleanConsumer listener){
+        return addCheck(text, imagesize, checked, listener);
+    }
+
+    public Cell<TextButton> button(String text, Runnable listener){
+        return addButton(text, listener);
+    }
+
+    public Cell<TextButton> button(String text, String style, Runnable listener){
+        return addButton(text, style, listener);
+    }
+
+    public Cell<ImageButton> button(String icon, float isize, Runnable listener){
+        return addImageButton(icon, isize, listener);
+    }
+
+    public Cell<ImageButton> imageButton(String icon, Runnable listener){
+        return addImageButton(icon, listener);
+    }
+
+    public Cell<ImageButton> imageButton(String icon, float isize, Runnable listener){
+        return addImageButton(icon, isize, listener);
+    }
+
+    public Cell<ImageButton> imageButton(String icon, String style, float isize, Runnable listener){
+        return addImageButton(icon, style, isize, listener);
+    }
+
+    public Cell<TextButton> buttonRow(String text, String image, float imagesize, Runnable clicked){
+        return addRowImageTextButton(text, image, imagesize, clicked);
+    }
+
+    public Cell<TextButton> imageTextButton(String text, String image, float imagesize, Runnable clicked){
+        return addImageTextButton(text, image, imagesize, clicked);
+    }
+
+    public Cell<TextButton> imageTextButton(String text, String image, String style, float imagesize, Runnable clicked){
+        return addImageTextButton(text, image, style, imagesize, clicked);
+    }
+
+    public Cell<TextButton> buttonCenter(String text, String image, float imagesize, Runnable clicked){
+        return addCenteredImageTextButton(text, image, imagesize, clicked);
+    }
+
+    public Cell<TextButton> buttonCenter(String text, String image, String style, float imagesize, Runnable clicked){
+        return addCenteredImageTextButton(text, image, style, imagesize, clicked);
+    }
+
+    public Cell<TextField> field(String text, Consumer<String> listener){
+        return addField(text, listener);
+    }
+
+    public Cell<TextField> field(String text, TextFieldFilter filter, Consumer<String> listener){
+        return addField(text, filter, listener);
+    }
+
+    public Cell<TextArea> area(String text, Consumer<String> listener){
+        return addArea(text, listener);
+    }
+
+    public Cell<TextArea> area(String text, String style, Consumer<String> listener){
+        return addArea(text, style, listener);
+    }
+
+    public Cell<Slider> slider(float min, float max, float step, Consumer<Float> listener){
+        return addSlider(min, max, step, listener);
+    }
+
+    public Cell<Slider> slider(float min, float max, float step, float defvalue, Consumer<Float> listener){
+        return addSlider(min, max, step, defvalue, listener);
+    }
+
+    public Cell<Slider> slider(float min, float max, float step, float defvalue, boolean onUp, Consumer<Float> listener){
+        return addSlider(min, max, step, defvalue, onUp, listener);
+    }
+
+    public Cell<?> rect(DrawRect draw){
+        return addRect(draw);
     }
 
     public boolean removeChild(Element actor){

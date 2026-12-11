@@ -18,12 +18,14 @@ package io.anuke.ucore.scene.ui;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
+import io.anuke.ucore.function.Consumer;
 import io.anuke.ucore.scene.Element;
 import io.anuke.ucore.scene.Scene;
 import io.anuke.ucore.scene.event.InputEvent;
 import io.anuke.ucore.scene.event.InputListener;
 import io.anuke.ucore.scene.event.Touchable;
 import io.anuke.ucore.scene.ui.layout.Container;
+import io.anuke.ucore.scene.ui.layout.Table;
 
 /**
  * A listener that shows a tooltip actor when another actor is hovered over with the mouse.
@@ -42,6 +44,18 @@ public class Tooltip<T extends Element> extends InputListener{
     /** @param contents May be null. */
     public Tooltip(T contents){
         this(contents, TooltipManager.getInstance());
+    }
+
+    /** Builds a table and uses it as the tooltip contents. */
+    @SuppressWarnings("unchecked")
+    public Tooltip(Consumer<Table> contents){
+        this((T) createTable(contents));
+    }
+
+    private static Table createTable(Consumer<Table> contents){
+        Table table = new Table();
+        contents.accept(table);
+        return table;
     }
 
     public Tooltip(T contents, Runnable show){

@@ -1,9 +1,13 @@
 package io.anuke.ucore.scene;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Align;
 import io.anuke.ucore.function.BooleanProvider;
 import io.anuke.ucore.function.IntConsumer;
+import io.anuke.ucore.function.Predicate;
 import io.anuke.ucore.function.Supplier;
 import io.anuke.ucore.graphics.Draw;
 import io.anuke.ucore.scene.event.*;
@@ -69,6 +73,62 @@ public class Element extends BaseElement{
     public Vector2 getTranslation(){
         return translation;
     }
+        //TODO take in care for refactor inside MindustryV4 repo for using these
+    public boolean hasMouse(){
+        Scene scene = getScene();
+        if(scene == null) return false;
+
+        Element over = scene.hit(Gdx.input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY(), true);
+        return over == this || (over != null && over.isDescendantOf(this));
+    }
+
+    public boolean hasKeyboard(){
+        return getScene() != null && getScene().getKeyboardFocus() == this;
+    }
+
+    public boolean hasScroll(){
+        return getScene() != null && getScene().getScrollFocus() == this;
+    }
+
+    public void requestKeyboard(){
+        if(getScene() != null) getScene().setKeyboardFocus(this);
+    }
+
+    public void requestScroll(){
+        if(getScene() != null) getScene().setScrollFocus(this);
+    }
+
+    /** Returns true if this element or one of its ancestors matches the predicate. */
+    public boolean isDescendantOf(Predicate<Element> pred){
+        Element parent = this;
+        while(parent != null){
+            if(pred.test(parent)) return true;
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    public void setSize(float size){
+        setSize(size, size);
+    }
+
+    /** Clamps this element inside the scene viewport. */
+    public void keepInStage(){
+        Scene scene = getScene();
+        if(scene == null) return;
+
+        Camera camera = scene.getCamera();
+        float parentWidth = scene.getWidth(), parentHeight = scene.getHeight();
+
+        if(getX(Align.right) - camera.position.x > parentWidth / 2f)
+            setPosition(camera.position.x + parentWidth / 2f, getY(Align.right), Align.right);
+        if(getX(Align.left) - camera.position.x < -parentWidth / 2f)
+            setPosition(camera.position.x - parentWidth / 2f, getY(Align.left), Align.left);
+        if(getY(Align.top) - camera.position.y > parentHeight / 2f)
+            setPosition(getX(Align.top), camera.position.y + parentHeight / 2f, Align.top);
+        if(getY(Align.bottom) - camera.position.y < -parentHeight / 2f)
+            setPosition(getX(Align.bottom), camera.position.y - parentHeight / 2f, Align.bottom);
+    }
 
     public void keyDown(int key, Runnable l){
         keyDown(k -> {
@@ -110,13 +170,15 @@ public class Element extends BaseElement{
     }
 
     /** Adds a touch listener. */
-    public void tapped(Runnable r){
-        addListener(new InputListener(){
+    public InputListener tapped(Runnable r){
+        InputListener listener = new InputListener(){
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button){
                 r.run();
                 return true;
             }
-        });
+        };
+        addListener(listener);
+        return listener;
     }
 
     /** Adds a hover/mouse enter listener. */
@@ -168,8 +230,9 @@ public class Element extends BaseElement{
         });
     }
 
-    public void update(Runnable r){
+    public Element update(Runnable r){
         update = r;
+        return this;
     }
 
     public Element visible(BooleanProvider vis){
@@ -179,5 +242,9 @@ public class Element extends BaseElement{
 
     public void setTouchable(Supplier<Touchable> touch){
         this.touchableSupplier = touch;
+    }
+
+    public void touchable(Supplier<Touchable> touch){
+        setTouchable(touch);
     }
 }

@@ -29,8 +29,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.Pool.Poolable;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.badlogic.gdx.utils.reflect.ClassReflection;
+import com.badlogic.gdx.utils.reflect.Field;
 import com.badlogic.gdx.utils.viewport.ScalingViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -41,6 +44,8 @@ import io.anuke.ucore.graphics.ClipSpriteBatch;
 import io.anuke.ucore.scene.event.*;
 import io.anuke.ucore.scene.event.FocusListener.FocusEvent;
 import io.anuke.ucore.scene.event.InputEvent.Type;
+import io.anuke.ucore.scene.ui.Dialog;
+import io.anuke.ucore.scene.ui.TextField;
 import io.anuke.ucore.scene.ui.layout.Table;
 import io.anuke.ucore.scene.ui.layout.Table.Debug;
 import io.anuke.ucore.scene.utils.ScissorStack;
@@ -74,6 +79,7 @@ public class Scene extends InputAdapter implements Disposable{
     private final int[] pointerScreenX = new int[20];
     private final int[] pointerScreenY = new int[20];
     private final SnapshotArray<TouchFocus> touchFocuses = new SnapshotArray(true, 4, TouchFocus.class);
+    private final ObjectMap<Class<?>, Object> styleDefaults = new ObjectMap<>();
     private final Color debugColor = new Color(0, 1, 0, 0.85f);
     private Viewport viewport;
     private boolean ownsBatch;
@@ -255,6 +261,98 @@ public class Scene extends InputAdapter implements Disposable{
 
     public Element find(Predicate<Element> pred){
         return root.find(pred);
+    }
+
+    public Element findVisible(String name){
+        return root.findVisible(name);
+    }
+
+    /** Returns a registered or skin-provided default style. */
+    @SuppressWarnings("unchecked")
+    public <T> T getStyle(Class<T> type){
+        Object style = styleDefaults.get(type);
+
+        if(style == null && Core.skin != null){
+            try{
+                style = Core.skin.get(type);
+                if(style != null) styleDefaults.put(type, style);
+            }catch(Throwable ignored){
+            }
+        }
+
+        if(style == null) throw new IllegalArgumentException("No default style for type: " + type.getSimpleName());
+        return (T) style;
+    }
+
+    public <T> boolean hasStyle(Class<T> type){
+        if(styleDefaults.containsKey(type)) return true;
+
+        if(Core.skin != null){
+            ObjectMap<String, T> styles = Core.skin.getAll(type);
+            return styles != null && styles.size > 0;
+        }
+
+        return false;
+    }
+
+    public <T> void addStyle(Class<T> type, T style){
+        styleDefaults.put(type, style);
+    }
+
+    public void registerStyles(Class<?> type){
+        for(Field field : ClassReflection.getFields(type)){
+            if(!field.getName().startsWith("default")) continue;
+
+            try{
+                addStyle((Class) field.getType(), field.get(null));
+            }catch(Throwable ignored){
+            }
+        }
+    }
+
+    public void registerStyles(Object obj){
+        for(Field field : ClassReflection.getFields(obj.getClass())){
+            if(!field.getName().startsWith("default")) continue;
+
+            try{
+                addStyle((Class) field.getType(), field.get(obj));
+            }catch(Throwable ignored){
+            }
+        }
+    }
+
+    public Element getHoverElement(){
+        return mouseOverActor;
+    }
+
+    public boolean hasMouse(){
+        return mouseOverActor != null;
+    }
+
+    public boolean hasMouse(float mousex, float mousey){
+        return hit(mousex, mousey, true) != null;
+    }
+
+    public boolean hasDialog(){
+        return keyboardFocus instanceof Dialog || scrollFocus instanceof Dialog;
+    }
+
+    public Dialog getDialog(){
+        if(keyboardFocus instanceof Dialog) return (Dialog) keyboardFocus;
+        if(scrollFocus instanceof Dialog) return (Dialog) scrollFocus;
+        return null;
+    }
+
+    public boolean hasKeyboard(){
+        return keyboardFocus != null;
+    }
+
+    public boolean hasScroll(){
+        return scrollFocus != null;
+    }
+
+    public boolean hasField(){
+        return keyboardFocus instanceof TextField;
     }
 
     /** Adds and returns a table. This table will fill the whole scene.*/

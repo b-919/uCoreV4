@@ -19,6 +19,7 @@ package io.anuke.ucore.scene.ui;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.utils.Array;
+import io.anuke.ucore.core.Core;
 import io.anuke.ucore.scene.Element;
 import io.anuke.ucore.scene.Group;
 import io.anuke.ucore.scene.Skin;
@@ -50,6 +51,10 @@ public class Tree extends WidgetGroup{
     private boolean sizeInvalid = true;
     private Node foundNode;
     private io.anuke.ucore.scene.event.ClickListener clickListener;
+
+    public Tree(){
+        this(Core.scene.getStyle(TreeStyle.class));
+    }
 
     public Tree(Skin skin){
         this(skin.get(TreeStyle.class));

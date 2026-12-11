@@ -20,6 +20,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector2;
+import io.anuke.ucore.core.Core;
 import io.anuke.ucore.scene.Element;
 import io.anuke.ucore.scene.Skin;
 import io.anuke.ucore.scene.event.ChangeListener.ChangeEvent;
@@ -51,6 +52,10 @@ public class Touchpad extends Element{
     private float deadzoneRadius;
 
     /** @param deadzoneRadius The distance in pixels from the center of the touchpad required for the knob to be moved. */
+    public Touchpad(float deadzoneRadius){
+        this(deadzoneRadius, Core.scene.getStyle(TouchpadStyle.class));
+    }
+
     public Touchpad(float deadzoneRadius, Skin skin){
         this(deadzoneRadius, skin.get(TouchpadStyle.class));
     }
